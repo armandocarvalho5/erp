@@ -1,6 +1,6 @@
 from django import forms
 
-from financeiro.models import ContaBancaria
+from financeiro.models import Categoria, ContaBancaria
 
 
 class ImportacaoForm(forms.Form):
@@ -18,3 +18,13 @@ class ImportacaoForm(forms.Form):
         if not arquivo.name.lower().endswith((".ofx", ".qfx", ".csv")):
             raise forms.ValidationError("Envie um arquivo .ofx, .qfx ou .csv.")
         return arquivo
+
+
+class LancamentoDoMovimentoForm(forms.Form):
+    descricao = forms.CharField(max_length=200, label="Descrição")
+    categoria = forms.ModelChoiceField(queryset=Categoria.objects.none(), required=False, label="Categoria")
+    favorecido = forms.CharField(max_length=150, required=False, label="Cliente / fornecedor")
+
+    def __init__(self, *args, empresa, tipo, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["categoria"].queryset = Categoria.objects.da_empresa(empresa).filter(tipo=tipo)

@@ -65,9 +65,9 @@
                 <button class="seletor">Conciliar</button>
               </form>
               {% else %}
-              <span class="small text-muted">Sem correspondência.
-                <a href="{% url 'financeiro:lancamento_novo' %}">Criar lançamento</a></span>
+              <span class="small text-muted">Sem correspondência.</span>
               {% endif %}
+              <div class="small mt-1"><a href="{% url 'conciliacao:criar_lancamento' m.id %}">Criar lançamento a partir deste movimento</a></div>
             {% endif %}
           </td>
         </tr>

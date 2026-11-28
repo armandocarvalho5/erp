@@ -1,17 +1,21 @@
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from core.decorators import requer_empresa, requer_permissao
-from core.permissoes import ESCRITA, LEITURA
+from core.permissoes import ESCRITA, LEITURA, pode
 from financeiro.models import ContaBancaria, Lancamento
 
-from .forms import ImportacaoForm
+from .forms import ImportacaoForm, LancamentoDoMovimentoForm
 from .models import MovimentoBancario
 from .parsers import ErroDeImportacao, ler_extrato
-from .services import candidatos, conciliar, conciliar_automatico, desconciliar, importar_movimentos
+from .services import (
+    candidatos, conciliar, conciliar_automatico, criar_lancamento_do_movimento, desconciliar,
+    importar_movimentos,
+)
 
 LIMITE_LINHAS = 200
 
@@ -115,3 +119,37 @@ def conciliar_auto(request):
     total = conciliar_automatico(conta)
     messages.success(request, f"{total} movimentos conciliados automaticamente.")
     return redirect(f"{reverse('conciliacao:painel')}?conta={conta.id}")
+
+
+@login_required
+@requer_empresa
+@requer_permissao("conciliacao", ESCRITA)
+def criar_lancamento(request, pk):
+    movimento = get_object_or_404(MovimentoBancario, pk=pk, empresa=request.empresa)
+    if not pode(request.membro, "financeiro", ESCRITA):
+        raise PermissionDenied
+    if movimento.conciliado:
+        messages.info(request, "Este movimento já está conciliado.")
+        return redirect(f"{reverse('conciliacao:painel')}?conta={movimento.conta_id}")
+
+    form = LancamentoDoMovimentoForm(
+        request.POST or None,
+        empresa=request.empresa,
+        tipo=movimento.tipo_esperado,
+        initial={"descricao": movimento.descricao},
+    )
+    if request.method == "POST" and form.is_valid():
+        criar_lancamento_do_movimento(
+            movimento,
+            form.cleaned_data["descricao"],
+            form.cleaned_data["categoria"],
+            form.cleaned_data["favorecido"],
+            request.user,
+        )
+        messages.success(request, "Lançamento criado e conciliado.")
+        return redirect(f"{reverse('conciliacao:painel')}?conta={movimento.conta_id}")
+
+    return render(request, "conciliacao/criar_lancamento.html", {
+        "form": form,
+        "movimento": movimento,
+    })

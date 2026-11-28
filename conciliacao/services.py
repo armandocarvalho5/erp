@@ -95,3 +95,27 @@ def conciliar_automatico(conta):
         conciliar(mov, lista[0])
         conciliados += 1
     return conciliados
+
+
+def criar_lancamento_do_movimento(movimento, descricao, categoria, favorecido, usuario):
+    """Cria um lançamento já liquidado a partir do movimento e os concilia."""
+    if movimento.conciliado:
+        raise ValueError("Este movimento já está conciliado.")
+    with transaction.atomic():
+        lancamento = Lancamento.objects.create(
+            empresa=movimento.empresa,
+            descricao=descricao,
+            tipo=movimento.tipo_esperado,
+            valor=movimento.valor_absoluto,
+            data=movimento.data,
+            vencimento=movimento.data,
+            situacao=Lancamento.PAGO,
+            data_pagamento=movimento.data,
+            conta=movimento.conta,
+            categoria=categoria,
+            favorecido=favorecido,
+            criado_por=usuario,
+        )
+        movimento.lancamento = lancamento
+        movimento.save(update_fields=["lancamento"])
+    return lancamento

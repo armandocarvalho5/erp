@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+{% block titulo %}Criar lançamento · ERP{% endblock %}
+{% block titulo_pagina %}Criar lançamento{% endblock %}
+{% block conteudo %}
+<div class="cartao mb-3" style="max-width: 720px;">
+  <div class="small text-muted">Movimento do extrato</div>
+  <div class="fw-semibold">{{ movimento.descricao }}</div>
+  <div class="small">{{ movimento.data|date:"d/m/Y" }} · {{ movimento.conta.nome }} ·
+    <span class="{% if movimento.valor < 0 %}text-danger{% else %}text-success{% endif %} fw-semibold">R$ {{ movimento.valor|floatformat:2 }}</span>
+    · {% if movimento.valor > 0 %}Receita{% else %}Despesa{% endif %}</div>
+  <div class="small text-muted mt-2">O lançamento será criado como {% if movimento.valor > 0 %}recebido{% else %}pago{% endif %} na data do movimento e já ficará conciliado.</div>
+</div>
+<div class="cartao" style="max-width: 720px;">
+  <form method="post">
+    {% csrf_token %}
+    {% for campo in form %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold small">{{ campo.label }}</label>
+        {{ campo }}
+        {% for erro in campo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary">Criar e conciliar</button>
+      <a class="seletor text-decoration-none align-self-center" href="{% url 'conciliacao:painel' %}?conta={{ movimento.conta_id }}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
