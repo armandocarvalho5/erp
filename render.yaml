@@ -9,7 +9,6 @@ services:
     name: erp
     runtime: docker
     plan: free
-    healthCheckPath: /entrar/
     envVars:
       - key: DATABASE_URL
         fromDatabase:
