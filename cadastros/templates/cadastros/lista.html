@@ -1,0 +1,52 @@
+{% extends "core/base.html" %}
+{% block titulo %}Cadastros · ERP{% endblock %}
+{% block titulo_pagina %}Clientes e fornecedores{% endblock %}
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <form method="get" class="filtros">
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar por nome, CPF/CNPJ ou e-mail" class="seletor" style="min-width: 260px;">
+    <select name="tipo" class="seletor" onchange="this.form.submit()">
+      <option value="">Todos os tipos</option>
+      {% for valor, rotulo in tipos %}<option value="{{ valor }}" {% if tipo == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+    <select name="situacao" class="seletor" onchange="this.form.submit()">
+      <option value="ativos" {% if situacao == "ativos" %}selected{% endif %}>Ativos</option>
+      <option value="inativos" {% if situacao == "inativos" %}selected{% endif %}>Inativos</option>
+      <option value="todos" {% if situacao == "todos" %}selected{% endif %}>Todos</option>
+    </select>
+    <button class="seletor">Buscar</button>
+  </form>
+  {% if pode_editar %}<a class="btn btn-primary" href="{% url 'cadastros:nova' %}">+ Novo cadastro</a>{% endif %}
+</div>
+
+<div class="cartao p-0">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="text-muted small">
+        <tr><th class="ps-4">Nome</th><th>Tipo</th><th>CPF / CNPJ</th><th>Contato</th><th>Situação</th><th class="pe-4"></th></tr>
+      </thead>
+      <tbody>
+      {% for p in pessoas %}
+        <tr class="{% if not p.ativo %}text-muted{% endif %}">
+          <td class="ps-4 fw-semibold">{{ p.nome }}</td>
+          <td>{{ p.get_tipo_display }}</td>
+          <td>{{ p.documento_formatado|default:"—" }}</td>
+          <td class="small">{{ p.email|default:"" }}{% if p.email and p.telefone %} · {% endif %}{{ p.telefone|default:"" }}</td>
+          <td>{% if p.ativo %}<span class="delta up">Ativo</span>{% else %}<span class="delta neutro">Inativo</span>{% endif %}</td>
+          <td class="pe-4 text-end">
+            {% if pode_editar %}
+              <a class="seletor text-decoration-none" href="{% url 'cadastros:editar' p.id %}">Editar</a>
+              <form method="post" action="{% url 'cadastros:alternar' p.id %}" class="d-inline">
+                {% csrf_token %}<button class="seletor">{% if p.ativo %}Inativar{% else %}Ativar{% endif %}</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-5">Nenhum cadastro encontrado.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

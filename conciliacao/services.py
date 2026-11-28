@@ -97,7 +97,7 @@ def conciliar_automatico(conta):
     return conciliados
 
 
-def criar_lancamento_do_movimento(movimento, descricao, categoria, favorecido, usuario):
+def criar_lancamento_do_movimento(movimento, descricao, categoria, pessoa, usuario):
     """Cria um lançamento já liquidado a partir do movimento e os concilia."""
     if movimento.conciliado:
         raise ValueError("Este movimento já está conciliado.")
@@ -113,7 +113,7 @@ def criar_lancamento_do_movimento(movimento, descricao, categoria, favorecido, u
             data_pagamento=movimento.data,
             conta=movimento.conta,
             categoria=categoria,
-            favorecido=favorecido,
+            pessoa=pessoa,
             criado_por=usuario,
         )
         movimento.lancamento = lancamento

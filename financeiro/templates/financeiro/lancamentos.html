@@ -59,7 +59,7 @@
             {% if l.atrasado %}<span class="delta down ms-1">atrasado</span>{% endif %}</td>
           <td>{{ l.descricao }}</td>
           <td>{{ l.categoria.nome|default:"—" }}</td>
-          <td>{{ l.favorecido|default:"—" }}</td>
+          <td>{{ l.pessoa.nome|default:l.favorecido|default:"—" }}</td>
           <td class="text-end fw-semibold {% if l.tipo == 'despesa' %}text-danger{% else %}text-success{% endif %}">
             {% if l.tipo == "despesa" %}−{% else %}+{% endif %} R$ {{ l.valor|floatformat:2 }}
           </td>

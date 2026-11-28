@@ -20,9 +20,11 @@ class CriarLancamentoTests(ConciliacaoBase):
         self.saida = MovimentoBancario.objects.get(fitid="002")    # -320,50
 
     def test_cria_receita_pago_e_concilia(self):
+        from cadastros.models import Pessoa
+        cliente = Pessoa.objects.create(empresa=self.empresa, nome="Cliente A", tipo="cliente")
         resp = self.client.post(reverse("conciliacao:criar_lancamento", args=[self.entrada.id]),
                                 {"descricao": "Pix cliente A", "categoria": self.receita.id,
-                                 "favorecido": "Cliente A"})
+                                 "pessoa": cliente.id})
         self.assertEqual(resp.status_code, 302)
         self.entrada.refresh_from_db()
         l = self.entrada.lancamento
@@ -32,6 +34,8 @@ class CriarLancamentoTests(ConciliacaoBase):
         self.assertEqual(l.data_pagamento, date(2026, 11, 5))
         self.assertEqual(l.conta, self.conta)
         self.assertEqual(l.criado_por, self.admin)
+        self.assertEqual(l.pessoa, cliente)
+        self.assertEqual(l.favorecido, "Cliente A")
 
     def test_cria_despesa_com_categoria_de_despesa(self):
         self.client.post(reverse("conciliacao:criar_lancamento", args=[self.saida.id]),

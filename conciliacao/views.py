@@ -143,7 +143,7 @@ def criar_lancamento(request, pk):
             movimento,
             form.cleaned_data["descricao"],
             form.cleaned_data["categoria"],
-            form.cleaned_data["favorecido"],
+            form.cleaned_data["pessoa"],
             request.user,
         )
         messages.success(request, "Lançamento criado e conciliado.")

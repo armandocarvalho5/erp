@@ -55,7 +55,11 @@ class Lancamento(ModeloDaEmpresa):
     data_pagamento = models.DateField("data do pagamento / recebimento", null=True, blank=True)
     categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT, null=True, blank=True, related_name="lancamentos")
     conta = models.ForeignKey(ContaBancaria, on_delete=models.PROTECT, null=True, blank=True, related_name="lancamentos")
-    favorecido = models.CharField("cliente / fornecedor", max_length=150, blank=True)
+    pessoa = models.ForeignKey(
+        "cadastros.Pessoa", on_delete=models.SET_NULL, null=True, blank=True, related_name="lancamentos",
+        verbose_name="cliente / fornecedor",
+    )
+    favorecido = models.CharField("nome do cliente / fornecedor", max_length=150, blank=True)
     criado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     criado_em = models.DateTimeField(auto_now_add=True)
 
@@ -75,6 +79,12 @@ class Lancamento(ModeloDaEmpresa):
     @property
     def atrasado(self):
         return self.em_aberto and self.vencimento < timezone.localdate()
+
+    def save(self, *args, **kwargs):
+        # Guarda o nome no próprio lançamento: o histórico continua legível se o cadastro mudar.
+        if self.pessoa_id:
+            self.favorecido = self.pessoa.nome[:150]
+        super().save(*args, **kwargs)
 
     def baixar(self, data_pagamento, conta=None):
         self.situacao = self.PAGO
