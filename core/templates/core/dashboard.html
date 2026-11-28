@@ -1,0 +1,20 @@
+{% extends "core/base.html" %}
+{% block titulo %}Início{% endblock %}
+{% block conteudo %}
+<h4 class="mb-3">{{ empresa_atual.nome }}</h4>
+<div class="row g-3">
+  {% for m in modulos %}
+  <div class="col-sm-6 col-lg-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h6 class="text-capitalize">{{ m.nome }}</h6>
+      {% if m.nivel == 0 %}<span class="badge bg-secondary">Sem acesso</span>
+      {% elif m.nivel == 1 %}<span class="badge bg-info text-dark">Leitura</span>
+      {% else %}<span class="badge bg-success">Escrita</span>{% endif %}
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% if membro_atual.perfil == "administrador" %}
+<p class="mt-4"><a href="{% url 'usuarios' %}">Gerenciar usuários e perfis →</a></p>
+{% endif %}
+{% endblock %}
