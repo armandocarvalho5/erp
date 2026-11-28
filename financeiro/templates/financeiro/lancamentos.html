@@ -1,0 +1,90 @@
+{% extends "core/base.html" %}
+{% block titulo %}Lançamentos · ERP{% endblock %}
+{% block titulo_pagina %}Financeiro{% endblock %}
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex gap-2">
+    <a class="seletor text-decoration-none" href="{% url 'financeiro:categorias' %}">Categorias</a>
+    <a class="seletor text-decoration-none" href="{% url 'financeiro:contas' %}">Contas bancárias</a>
+  </div>
+  {% if membro_atual.perfil == "administrador" or membro_atual.perfil == "financeiro" %}
+  <a class="btn btn-primary" href="{% url 'financeiro:lancamento_novo' %}">+ Novo lançamento</a>
+  {% endif %}
+</div>
+
+<form method="get" class="filtros mb-3">
+  <div class="segmento">
+    {% for valor, rotulo in periodos.items %}
+      <a class="{% if periodo == valor %}ativo{% endif %}" href="?periodo={{ valor }}&tipo={{ tipo }}&situacao={{ situacao }}">{{ rotulo }}</a>
+    {% endfor %}
+  </div>
+  {% if periodo != "personalizado" %}
+  <select name="mes" class="seletor" onchange="this.form.submit()" {% if periodo == "ano" %}disabled{% endif %}>
+    {% for n, nome in meses %}<option value="{{ n }}" {% if n == mes %}selected{% endif %}>{{ nome }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <select name="ano" class="seletor" onchange="this.form.submit()">
+    {% for a in anos %}<option value="{{ a }}" {% if a == ano %}selected{% endif %}>{{ a }}</option>{% endfor %}
+  </select>
+  <select name="tipo" class="seletor" onchange="this.form.submit()">
+    <option value="">Receitas e despesas</option>
+    {% for valor, rotulo in tipos %}<option value="{{ valor }}" {% if tipo == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+  </select>
+  <select name="situacao" class="seletor" onchange="this.form.submit()">
+    <option value="">Todas as situações</option>
+    {% for valor, rotulo in situacoes %}<option value="{{ valor }}" {% if situacao == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+  </select>
+  <input type="hidden" name="periodo" value="{{ periodo }}">
+</form>
+
+<section class="kpis">
+  <div class="cartao kpi"><div class="rotulo">Receitas do período</div><div class="valor">R$ {{ totais.receitas|floatformat:2 }}</div></div>
+  <div class="cartao kpi"><div class="rotulo">Despesas do período</div><div class="valor">R$ {{ totais.despesas|floatformat:2 }}</div></div>
+  <div class="cartao kpi"><div class="rotulo">Saldo do período</div><div class="valor">R$ {{ totais.saldo|floatformat:2 }}</div></div>
+</section>
+
+<div class="cartao p-0">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="text-muted small">
+        <tr>
+          <th class="ps-4">Vencimento</th><th>Descrição</th><th>Categoria</th><th>Cliente / fornecedor</th>
+          <th class="text-end">Valor</th><th>Situação</th><th class="pe-4"></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for l in lancamentos %}
+        <tr>
+          <td class="ps-4">{{ l.vencimento|date:"d/m/Y" }}
+            {% if l.atrasado %}<span class="delta down ms-1">atrasado</span>{% endif %}</td>
+          <td>{{ l.descricao }}</td>
+          <td>{{ l.categoria.nome|default:"—" }}</td>
+          <td>{{ l.favorecido|default:"—" }}</td>
+          <td class="text-end fw-semibold {% if l.tipo == 'despesa' %}text-danger{% else %}text-success{% endif %}">
+            {% if l.tipo == "despesa" %}−{% else %}+{% endif %} R$ {{ l.valor|floatformat:2 }}
+          </td>
+          <td>
+            {% if l.situacao == "pago" %}
+              <span class="delta up">{% if l.tipo == "receita" %}Recebido{% else %}Pago{% endif %} {{ l.data_pagamento|date:"d/m" }}</span>
+            {% else %}
+              <span class="delta neutro">Em aberto</span>
+            {% endif %}
+          </td>
+          <td class="pe-4 text-end">
+            {% if l.em_aberto and membro_atual.perfil == "administrador" or l.em_aberto and membro_atual.perfil == "financeiro" %}
+            <form method="post" action="{% url 'financeiro:lancamento_baixar' l.id %}" class="d-inline-flex gap-1">
+              {% csrf_token %}
+              <input type="date" name="data_pagamento" value="{{ hoje|date:'Y-m-d' }}" class="seletor" required>
+              <button class="seletor">{% if l.tipo == "receita" %}Receber{% else %}Pagar{% endif %}</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-5">Nenhum lançamento neste período.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -55,13 +55,38 @@ def meses_no_intervalo(inicio, fim):
 
 
 def indicadores_reais(empresa, inicio, fim):
-    """Ponto de integração com o módulo financeiro. Retorna zeros por enquanto."""
+    """Soma os lançamentos da empresa por mês de competência."""
+    from django.db.models import Sum
+    from django.db.models.functions import TruncMonth
+
+    from financeiro.models import Lancamento
+
     meses = meses_no_intervalo(inicio, fim)
+    posicao = {mes: i for i, mes in enumerate(meses)}
+    receitas = [0.0] * len(meses)
+    despesas = [0.0] * len(meses)
+
+    qs = Lancamento.objects.da_empresa(empresa).filter(data__gte=inicio, data__lte=fim)
+    agrupado = (
+        qs.annotate(mes=TruncMonth("data"))
+        .values("mes", "tipo")
+        .annotate(total=Sum("valor"))
+    )
+    for linha in agrupado:
+        chave = (linha["mes"].year, linha["mes"].month)
+        i = posicao.get(chave)
+        if i is None:
+            continue
+        if linha["tipo"] == "receita":
+            receitas[i] = float(linha["total"])
+        else:
+            despesas[i] = float(linha["total"])
+
     return {
-        "receitas": [0.0] * len(meses),
-        "despesas": [0.0] * len(meses),
+        "receitas": receitas,
+        "despesas": despesas,
         "rotulos": [f"{MESES[m - 1]}/{str(a)[2:]}" for a, m in meses],
-        "tem_dados": False,
+        "tem_dados": qs.exists(),
     }
 
 

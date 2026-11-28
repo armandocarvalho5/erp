@@ -14,7 +14,7 @@
     <div class="marca">ERP<span>.</span></div>
     {% for item in menu_principal %}
       {% if item.liberado %}
-        <a class="nav-item {% if request.path == item.url %}ativo{% endif %}" href="{{ item.url }}">{{ item.rotulo }}</a>
+        <a class="nav-item {% if item.ativo %}ativo{% endif %}" href="{{ item.url }}">{{ item.rotulo }}</a>
       {% endif %}
     {% endfor %}
     <div class="sidebar-rodape">{{ empresa_atual.nome|default:"Sem empresa" }}</div>

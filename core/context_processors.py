@@ -21,12 +21,18 @@ def empresa_ativa(request):
         membros = request.user.membros.select_related("empresa").filter(ativo=True)
     if membro is not None:
         menu.append({"rotulo": "Início", "url": reverse("dashboard"), "icone": "grid", "liberado": True})
+        urls = {
+            "financeiro": reverse("financeiro:lancamentos"),
+            "configuracoes": reverse("usuarios"),
+        }
         for modulo in MODULOS:
+            url = urls.get(modulo, "#")
             menu.append({
                 "rotulo": ROTULOS_MODULOS[modulo],
-                "url": reverse("usuarios") if modulo == "configuracoes" else "#",
+                "url": url,
                 "icone": modulo,
                 "liberado": pode(membro, modulo, LEITURA),
+                "ativo": url != "#" and request.path.startswith(url),
             })
     return {
         "membro_atual": membro,
