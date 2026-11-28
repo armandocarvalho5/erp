@@ -1,20 +1,106 @@
 {% extends "core/base.html" %}
-{% block titulo %}Início{% endblock %}
+{% load static %}
+{% block titulo %}Início · ERP{% endblock %}
+{% block titulo_pagina %}Visão geral{% endblock %}
+{% block cabecalho_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
 {% block conteudo %}
-<h4 class="mb-3">{{ empresa_atual.nome }}</h4>
-<div class="row g-3">
-  {% for m in modulos %}
-  <div class="col-sm-6 col-lg-4">
-    <div class="card shadow-sm h-100"><div class="card-body">
-      <h6 class="text-capitalize">{{ m.nome }}</h6>
-      {% if m.nivel == 0 %}<span class="badge bg-secondary">Sem acesso</span>
-      {% elif m.nivel == 1 %}<span class="badge bg-info text-dark">Leitura</span>
-      {% else %}<span class="badge bg-success">Escrita</span>{% endif %}
-    </div></div>
+{% if demo %}
+<div class="aviso-demo">
+  <span>Você está vendo <strong>dados de exemplo</strong> para avaliar o layout. Não são dados da sua empresa.</span>
+  <a href="?{{ query_base }}">Sair da demonstração</a>
+</div>
+{% endif %}
+
+<form method="get" id="filtros" class="filtros">
+  <div class="segmento">
+    {% for valor, rotulo in periodos.items %}
+      <a class="{% if periodo == valor %}ativo{% endif %}" href="?periodo={{ valor }}{% if demo %}&demo=1{% endif %}">{{ rotulo }}</a>
+    {% endfor %}
+  </div>
+
+  {% if periodo != "personalizado" %}
+    <select name="mes" class="seletor" onchange="this.form.submit()" {% if periodo == "ano" %}disabled{% endif %}>
+      {% for n, nome in meses %}<option value="{{ n }}" {% if n == mes %}selected{% endif %}>{{ nome }}</option>{% endfor %}
+    </select>
+  {% endif %}
+  <select name="ano" class="seletor" onchange="this.form.submit()">
+    {% for a in anos %}<option value="{{ a }}" {% if a == ano %}selected{% endif %}>{{ a }}</option>{% endfor %}
+  </select>
+  <input type="hidden" name="periodo" value="{{ periodo }}">
+  {% if demo %}<input type="hidden" name="demo" value="1">{% endif %}
+  <span class="sub text-muted small">{{ inicio|date:"d/m/Y" }} – {{ fim|date:"d/m/Y" }} · comparado com {{ ant_inicio|date:"d/m/Y" }} – {{ ant_fim|date:"d/m/Y" }}</span>
+</form>
+
+<section class="kpis">
+  {% for k in kpis %}
+  <div class="cartao kpi">
+    <div class="rotulo">{{ k.rotulo }}</div>
+    <div class="valor">
+      {% if k.formato == "percentual" %}{{ k.valor|floatformat:1 }}%{% else %}R$ {{ k.valor|floatformat:2 }}{% endif %}
+    </div>
+    {% if k.variacao is None %}
+      <span class="delta neutro">Sem comparação</span>
+    {% else %}
+      <span class="delta {% if k.positivo %}up{% else %}down{% endif %}">{% if k.variacao > 0 %}+{% endif %}{{ k.variacao }}% vs período anterior</span>
+    {% endif %}
   </div>
   {% endfor %}
-</div>
-{% if membro_atual.perfil == "administrador" %}
-<p class="mt-4"><a href="{% url 'usuarios' %}">Gerenciar usuários e perfis →</a></p>
+</section>
+
+{% if tem_dados %}
+<section class="grade-graficos">
+  <div class="cartao">
+    <h6 class="cartao-titulo">Receitas x despesas</h6>
+    <div class="grafico-caixa"><canvas id="grafico-barras"></canvas></div>
+  </div>
+  <div class="cartao">
+    <h6 class="cartao-titulo">Resultado mensal</h6>
+    <div class="grafico-caixa"><canvas id="grafico-linha"></canvas></div>
+  </div>
+</section>
+{% else %}
+<section class="cartao">
+  <div class="vazio">
+    <strong>Ainda não há lançamentos financeiros</strong>
+    <span>Os indicadores e gráficos aparecem aqui assim que o módulo financeiro registrar receitas e despesas.</span>
+    <a class="mt-2" href="?periodo={{ periodo }}&demo=1">Ver como fica com dados de exemplo</a>
+  </div>
+</section>
+{% endif %}
+
+{{ grafico|json_script:"dados-grafico" }}
+{% if tem_dados %}
+<script>
+  (function () {
+    const dados = JSON.parse(document.getElementById("dados-grafico").textContent);
+    const fmt = (v) => "R$ " + Number(v).toLocaleString("pt-BR", {minimumFractionDigits: 0, maximumFractionDigits: 0});
+    const base = {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } },
+                 tooltip: { callbacks: { label: (c) => c.dataset.label + ": " + fmt(c.parsed.y) } } },
+      scales: { x: { grid: { display: false } },
+                y: { grid: { color: "#eef2f7" }, ticks: { callback: (v) => fmt(v) } } }
+    };
+    new Chart(document.getElementById("grafico-barras"), {
+      type: "bar",
+      data: { labels: dados.rotulos, datasets: [
+        { label: "Receitas", data: dados.receitas, backgroundColor: "#1d4ed8", borderRadius: 6, maxBarThickness: 28 },
+        { label: "Despesas", data: dados.despesas, backgroundColor: "#cbd5e1", borderRadius: 6, maxBarThickness: 28 }
+      ]},
+      options: base
+    });
+    const resultado = dados.receitas.map((r, i) => r - dados.despesas[i]);
+    new Chart(document.getElementById("grafico-linha"), {
+      type: "line",
+      data: { labels: dados.rotulos, datasets: [
+        { label: "Resultado", data: resultado, borderColor: "#047857", backgroundColor: "rgba(4,120,87,.12)",
+          fill: true, tension: .35, pointRadius: 3 }
+      ]},
+      options: base
+    });
+  })();
+</script>
 {% endif %}
 {% endblock %}
