@@ -1,0 +1,82 @@
+{% extends "core/base.html" %}
+{% block titulo %}Conciliação · ERP{% endblock %}
+{% block titulo_pagina %}Conciliação bancária{% endblock %}
+{% block conteudo %}
+{% if not contas %}
+<div class="cartao"><div class="vazio"><strong>Nenhuma conta bancária cadastrada</strong>
+  <span>Cadastre uma conta em Financeiro → Contas bancárias para importar extratos.</span>
+  <a class="mt-2" href="{% url 'financeiro:contas' %}">Ir para contas bancárias</a></div></div>
+{% else %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <form method="get" class="filtros">
+    <select name="conta" class="seletor" onchange="this.form.submit()">
+      {% for c in contas %}<option value="{{ c.id }}" {% if conta and c.id == conta.id %}selected{% endif %}>{{ c.nome }}</option>{% endfor %}
+    </select>
+    <div class="segmento">
+      <a class="{% if situacao == 'pendentes' %}ativo{% endif %}" href="?conta={{ conta.id }}&situacao=pendentes">Pendentes ({{ resumo.pendentes }})</a>
+      <a class="{% if situacao == 'conciliados' %}ativo{% endif %}" href="?conta={{ conta.id }}&situacao=conciliados">Conciliados ({{ resumo.conciliados }})</a>
+      <a class="{% if situacao == 'todos' %}ativo{% endif %}" href="?conta={{ conta.id }}&situacao=todos">Todos</a>
+    </div>
+  </form>
+  {% if pode_editar %}
+  <div class="d-flex gap-2">
+    <form method="post" action="{% url 'conciliacao:automatica' %}">
+      {% csrf_token %}
+      <input type="hidden" name="conta" value="{{ conta.id }}">
+      <button class="seletor">Conciliar automaticamente</button>
+    </form>
+    <a class="btn btn-primary" href="{% url 'conciliacao:importar' %}">+ Importar extrato</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="cartao p-0">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="text-muted small">
+        <tr><th class="ps-4">Data</th><th>Descrição do banco</th><th class="text-end">Valor</th><th>Situação</th><th class="pe-4" style="min-width: 320px;">Lançamento</th></tr>
+      </thead>
+      <tbody>
+      {% for m in movimentos %}
+        <tr>
+          <td class="ps-4">{{ m.data|date:"d/m/Y" }}</td>
+          <td>{{ m.descricao }}</td>
+          <td class="text-end fw-semibold {% if m.valor < 0 %}text-danger{% else %}text-success{% endif %}">R$ {{ m.valor|floatformat:2 }}</td>
+          <td>
+            {% if m.conciliado %}<span class="delta up">Conciliado</span>{% else %}<span class="delta neutro">Pendente</span>{% endif %}
+          </td>
+          <td class="pe-4">
+            {% if m.conciliado %}
+              <div class="small">{{ m.lancamento.descricao }} · {{ m.lancamento.vencimento|date:"d/m/Y" }}</div>
+              {% if pode_editar %}
+              <form method="post" action="{% url 'conciliacao:desconciliar' m.id %}" class="mt-1">
+                {% csrf_token %}<button class="seletor btn-sm">Desfazer vínculo</button>
+              </form>
+              {% endif %}
+            {% elif pode_editar %}
+              {% if m.sugestoes %}
+              <form method="post" action="{% url 'conciliacao:conciliar' m.id %}" class="d-flex gap-1">
+                {% csrf_token %}
+                <select name="lancamento" class="seletor flex-grow-1">
+                  {% for l in m.sugestoes %}
+                    <option value="{{ l.id }}">{{ l.descricao }} · venc. {{ l.vencimento|date:"d/m" }} · R$ {{ l.valor|floatformat:2 }}</option>
+                  {% endfor %}
+                </select>
+                <button class="seletor">Conciliar</button>
+              </form>
+              {% else %}
+              <span class="small text-muted">Sem correspondência.
+                <a href="{% url 'financeiro:lancamento_novo' %}">Criar lançamento</a></span>
+              {% endif %}
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-5">Nenhum movimento nesta conta. Importe um extrato para começar.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -23,6 +23,7 @@ def empresa_ativa(request):
         menu.append({"rotulo": "Início", "url": reverse("dashboard"), "icone": "grid", "liberado": True})
         urls = {
             "financeiro": reverse("financeiro:lancamentos"),
+            "conciliacao": reverse("conciliacao:painel"),
             "configuracoes": reverse("usuarios"),
         }
         for modulo in MODULOS:
