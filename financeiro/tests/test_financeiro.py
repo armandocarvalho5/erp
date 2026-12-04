@@ -79,6 +79,14 @@ class LancamentoFluxoTests(FinanceiroBase):
         self.assertEqual(l.valor, Decimal("1500.00"))
         self.assertEqual(l.situacao, Lancamento.ABERTO)
 
+    def test_valor_com_virgula_brasileira_e_aceito(self):
+        resp = self.client.post(reverse("financeiro:lancamento_novo"), {
+            "descricao": "Virgula", "tipo": "despesa", "valor": "1.500,75",
+            "data": "2026-11-01", "vencimento": "2026-11-10", "categoria": self.cat_despesa.id,
+        })
+        self.assertRedirects(resp, reverse("financeiro:lancamentos"))
+        self.assertEqual(Lancamento.objects.get(descricao="Virgula").valor, Decimal("1500.75"))
+
     def test_categoria_de_outro_tipo_e_rejeitada(self):
         resp = self.client.post(reverse("financeiro:lancamento_novo"), {
             "descricao": "Errado",

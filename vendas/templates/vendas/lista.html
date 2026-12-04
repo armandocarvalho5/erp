@@ -1,0 +1,44 @@
+{% extends "core/base.html" %}
+{% block titulo %}Vendas · ERP{% endblock %}
+{% block titulo_pagina %}Vendas{% endblock %}
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <form method="get" class="filtros">
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar por cliente ou número" class="seletor" style="min-width: 240px;">
+    <select name="situacao" class="seletor" onchange="this.form.submit()">
+      <option value="">Todas as situações</option>
+      {% for valor, rotulo in situacoes %}<option value="{{ valor }}" {% if situacao == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+    <button class="seletor">Buscar</button>
+  </form>
+  {% if pode_editar %}<a class="btn btn-primary" href="{% url 'vendas:nova' %}">+ Nova venda</a>{% endif %}
+</div>
+
+<div class="cartao p-0">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="text-muted small">
+        <tr><th class="ps-4">Nº</th><th>Data</th><th>Cliente</th><th>Situação</th><th class="text-end pe-4">Total</th></tr>
+      </thead>
+      <tbody>
+      {% for v in vendas %}
+        <tr>
+          <td class="ps-4"><a href="{% url 'vendas:detalhe' v.pk %}">#{{ v.numero }}</a></td>
+          <td>{{ v.data|date:"d/m/Y" }}</td>
+          <td class="fw-semibold">{{ v.pessoa.nome }}</td>
+          <td>
+            {% if v.status == "faturado" %}<span class="delta up">Faturado</span>
+            {% elif v.status == "aprovado" %}<span class="delta" style="background:#e8efff;color:#1d4ed8">Aprovado</span>
+            {% elif v.status == "cancelado" %}<span class="delta neutro">Cancelado</span>
+            {% else %}<span class="delta neutro">Orçamento</span>{% endif %}
+          </td>
+          <td class="text-end pe-4 fw-semibold">R$ {{ v.total|floatformat:2 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-5">Nenhuma venda encontrada.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

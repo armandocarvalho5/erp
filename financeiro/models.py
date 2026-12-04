@@ -60,6 +60,9 @@ class Lancamento(ModeloDaEmpresa):
         verbose_name="cliente / fornecedor",
     )
     favorecido = models.CharField("nome do cliente / fornecedor", max_length=150, blank=True)
+    venda = models.ForeignKey(
+        "vendas.Venda", on_delete=models.SET_NULL, null=True, blank=True, related_name="lancamentos",
+    )
     criado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     criado_em = models.DateTimeField(auto_now_add=True)
 

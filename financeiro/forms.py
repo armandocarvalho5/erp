@@ -1,11 +1,14 @@
 from django import forms
 
 from cadastros.models import Pessoa
+from core.campos import valor_monetario
 
 from .models import Categoria, ContaBancaria, Lancamento
 
 
 class LancamentoForm(forms.ModelForm):
+    valor = valor_monetario(label="Valor (R$)")
+
     class Meta:
         model = Lancamento
         fields = ["descricao", "tipo", "valor", "data", "vencimento", "categoria", "conta", "pessoa"]
@@ -56,6 +59,8 @@ class CategoriaForm(forms.ModelForm):
 
 
 class ContaBancariaForm(forms.ModelForm):
+    saldo_inicial = valor_monetario(label="Saldo inicial (R$)", min_value=None, required=False)
+
     class Meta:
         model = ContaBancaria
         fields = ["nome", "saldo_inicial"]

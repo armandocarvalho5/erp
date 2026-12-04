@@ -1,0 +1,96 @@
+{% extends "core/base.html" %}
+{% block titulo %}Venda #{{ venda.numero }} · ERP{% endblock %}
+{% block titulo_pagina %}Venda #{{ venda.numero }}{% endblock %}
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+  <div>
+    <div class="fs-5 fw-semibold">{{ venda.pessoa.nome }}</div>
+    <div class="small text-muted">Emitida em {{ venda.data|date:"d/m/Y" }}{% if venda.validade %} · válida até {{ venda.validade|date:"d/m/Y" }}{% endif %}</div>
+    <div class="mt-2">
+      {% if venda.status == "faturado" %}<span class="delta up">Faturado</span>
+      {% elif venda.status == "aprovado" %}<span class="delta" style="background:#e8efff;color:#1d4ed8">Aprovado</span>
+      {% elif venda.status == "cancelado" %}<span class="delta neutro">Cancelado</span>
+      {% else %}<span class="delta neutro">Orçamento</span>{% endif %}
+    </div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if pode_editar and venda.editavel %}
+      <a class="seletor text-decoration-none align-self-center" href="{% url 'vendas:editar' venda.pk %}">Editar</a>
+    {% endif %}
+    {% if pode_editar and venda.pode_aprovar %}
+      <form method="post" action="{% url 'vendas:aprovar' venda.pk %}">{% csrf_token %}<button class="btn btn-primary">Aprovar</button></form>
+    {% endif %}
+    {% if pode_editar and venda.pode_cancelar %}
+      <form method="post" action="{% url 'vendas:cancelar' venda.pk %}" onsubmit="return confirm('Cancelar esta venda?');">{% csrf_token %}<button class="seletor">Cancelar venda</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="cartao p-0 mb-3">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="text-muted small"><tr><th class="ps-4">Descrição</th><th class="text-end">Qtd</th><th class="text-end">Unitário</th><th class="text-end pe-4">Total</th></tr></thead>
+          <tbody>
+          {% for item in itens %}
+            <tr>
+              <td class="ps-4">{{ item.descricao }}</td>
+              <td class="text-end">{{ item.quantidade|floatformat:"-2" }}</td>
+              <td class="text-end">R$ {{ item.valor_unitario|floatformat:2 }}</td>
+              <td class="text-end pe-4">R$ {{ item.total|floatformat:2 }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><td colspan="3" class="text-end text-muted">Subtotal</td><td class="text-end pe-4">R$ {{ venda.subtotal|floatformat:2 }}</td></tr>
+            <tr><td colspan="3" class="text-end text-muted">Desconto</td><td class="text-end pe-4">− R$ {{ venda.desconto|floatformat:2 }}</td></tr>
+            <tr><td colspan="3" class="text-end fw-semibold">Total</td><td class="text-end pe-4 fw-bold fs-6">R$ {{ venda.total|floatformat:2 }}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+    {% if venda.observacoes %}
+    <div class="cartao"><h6 class="cartao-titulo">Observações</h6><div class="small">{{ venda.observacoes|linebreaksbr }}</div></div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    {% if venda.pode_faturar and pode_financeiro and pode_editar %}
+    <div class="cartao mb-3">
+      <h6 class="cartao-titulo">Faturar (gerar cobranças)</h6>
+      <form method="post" action="{% url 'vendas:faturar' venda.pk %}">
+        {% csrf_token %}
+        {% for campo in faturamento_form %}
+          <div class="mb-2">
+            <label class="form-label fw-semibold small">{{ campo.label }}</label>
+            {{ campo }}
+            {% for erro in campo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <p class="small text-muted">Serão criados lançamentos de receita em aberto, divididos igualmente. Centavos de diferença entram na primeira parcela.</p>
+        <button class="btn btn-primary w-100">Gerar cobranças</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="cartao">
+      <h6 class="cartao-titulo">Cobranças</h6>
+      {% for c in cobrancas %}
+        <div class="d-flex justify-content-between small py-2 border-bottom">
+          <div>
+            <div>{{ c.descricao }}</div>
+            <div class="text-muted">vence {{ c.vencimento|date:"d/m/Y" }}</div>
+          </div>
+          <div class="text-end">
+            <div class="fw-semibold">R$ {{ c.valor|floatformat:2 }}</div>
+            {% if c.situacao == "pago" %}<span class="delta up">Recebido</span>{% else %}<span class="delta neutro">Em aberto</span>{% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <p class="small text-muted mb-0">Nenhuma cobrança gerada ainda.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

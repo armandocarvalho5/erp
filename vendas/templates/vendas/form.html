@@ -1,0 +1,105 @@
+{% extends "core/base.html" %}
+{% block titulo %}{{ titulo }} · ERP{% endblock %}
+{% block titulo_pagina %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+  <div class="cartao mb-3">
+    <h6 class="cartao-titulo">Dados da venda</h6>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold small">{{ form.pessoa.label }}</label>
+        {{ form.pessoa }}
+        {% for erro in form.pessoa.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label fw-semibold small">{{ form.data.label }}</label>
+        {{ form.data }}
+        {% for erro in form.data.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label fw-semibold small">{{ form.validade.label }}</label>
+        {{ form.validade }}
+      </div>
+      <div class="col-12">
+        <label class="form-label fw-semibold small">{{ form.observacoes.label }}</label>
+        {{ form.observacoes }}
+      </div>
+    </div>
+  </div>
+
+  <div class="cartao mb-3">
+    <h6 class="cartao-titulo">Itens</h6>
+    {{ formset.management_form }}
+    {% for erro in formset.non_form_errors %}<div class="text-danger small mb-2">{{ erro }}</div>{% endfor %}
+    <div class="table-responsive">
+      <table class="table align-middle mb-0" id="tabela-itens">
+        <thead class="text-muted small">
+          <tr><th style="min-width: 260px;">Descrição</th><th style="width: 130px;">Quantidade</th><th style="width: 170px;">Valor unitário (R$)</th><th style="width: 60px;"></th></tr>
+        </thead>
+        <tbody>
+        {% for item in formset %}
+          <tr class="linha-item">
+            <td>
+              {{ item.id }}{{ item.venda }}
+              {{ item.descricao }}
+              {% for erro in item.descricao.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+            </td>
+            <td>
+              {{ item.quantidade }}
+              {% for erro in item.quantidade.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+            </td>
+            <td>
+              {{ item.valor_unitario }}
+              {% for erro in item.valor_unitario.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+            </td>
+            <td class="text-center">
+              {% if item.instance.pk %}<label class="small text-muted">{{ item.DELETE }} remover</label>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <button type="button" class="seletor" id="adicionar-item">+ Adicionar item</button>
+      <p class="small text-muted mb-0">Para remover um item existente, marque "remover" e salve.</p>
+    </div>
+    <template id="linha-vazia">
+      <tr class="linha-item">
+        <td>{{ formset.empty_form.descricao }}</td>
+        <td>{{ formset.empty_form.quantidade }}</td>
+        <td>{{ formset.empty_form.valor_unitario }}</td>
+        <td></td>
+      </tr>
+    </template>
+    <script>
+      (function () {
+        const botao = document.getElementById("adicionar-item");
+        const tabela = document.querySelector("#tabela-itens tbody");
+        const total = document.querySelector("input[name$='-TOTAL_FORMS']");
+        const modelo = document.getElementById("linha-vazia").innerHTML;
+        botao.addEventListener("click", function () {
+          const indice = parseInt(total.value, 10);
+          const html = modelo.replace(/__prefix__/g, indice);
+          tabela.insertAdjacentHTML("beforeend", html);
+          total.value = indice + 1;
+        });
+      })();
+    </script>
+  </div>
+
+  <div class="cartao mb-3" style="max-width: 360px; margin-left: auto;">
+    <label class="form-label fw-semibold small">{{ form.desconto.label }}</label>
+    {{ form.desconto }}
+    {% for erro in form.desconto.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+  </div>
+
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary">Salvar venda</button>
+    <a class="seletor text-decoration-none align-self-center" href="{% if venda %}{% url 'vendas:detalhe' venda.pk %}{% else %}{% url 'vendas:lista' %}{% endif %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
