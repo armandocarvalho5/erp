@@ -12,6 +12,8 @@ from django.views.decorators.http import require_POST
 from core.decorators import requer_empresa, requer_permissao
 from core.permissoes import ESCRITA, LEITURA, pode
 
+from estoque.services import baixar_itens_da_venda
+
 from . import services
 from .forms import FaturamentoForm, ItemVendaFormSet, VendaForm
 from .models import Venda
@@ -56,7 +58,9 @@ def _formulario(request, venda=None):
     empresa = request.empresa
     instancia = venda or Venda(empresa=empresa)
     form = VendaForm(request.POST or None, instance=instancia, empresa=empresa)
-    formset = ItemVendaFormSet(request.POST or None, instance=instancia, prefix="itens")
+    formset = ItemVendaFormSet(
+        request.POST or None, instance=instancia, prefix="itens", form_kwargs={"empresa": empresa},
+    )
 
     if request.method == "POST" and form.is_valid() and formset.is_valid():
         itens = [f.cleaned_data for f in formset.forms if f.cleaned_data and not f.cleaned_data.get("DELETE")]

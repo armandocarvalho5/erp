@@ -1,0 +1,67 @@
+{% extends "core/base.html" %}
+{% block titulo %}{{ produto.nome }} · ERP{% endblock %}
+{% block titulo_pagina %}{{ produto.nome }}{% endblock %}
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+  <div class="small text-muted">
+    {% if produto.codigo %}Código {{ produto.codigo }} · {% endif %}Unidade: {{ produto.get_unidade_display }}
+    {% if produto.preco_venda %} · Preço R$ {{ produto.preco_venda|floatformat:2 }}{% endif %}
+    {% if not produto.ativo %} · <span class="delta neutro">Inativo</span>{% endif %}
+  </div>
+  {% if pode_editar %}<a class="seletor text-decoration-none" href="{% url 'estoque:editar' produto.pk %}">Editar produto</a>{% endif %}
+</div>
+
+<section class="kpis">
+  <div class="cartao kpi">
+    <div class="rotulo">Saldo atual</div>
+    {% if produto.controla_estoque %}
+      <div class="valor {% if saldo < 0 %}text-danger{% endif %}">{{ saldo|floatformat:"-2" }} {{ produto.unidade }}</div>
+    {% else %}
+      <div class="valor text-muted fs-6">Este produto não controla estoque</div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="cartao p-0">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="text-muted small"><tr><th class="ps-4">Data</th><th>Movimento</th><th class="text-end">Quantidade</th><th class="pe-4">Origem</th></tr></thead>
+          <tbody>
+          {% for m in movimentos %}
+            <tr>
+              <td class="ps-4">{{ m.data|date:"d/m/Y" }}</td>
+              <td>{% if m.tipo == "entrada" %}<span class="delta up">Entrada</span>{% else %}<span class="delta down">Saída</span>{% endif %}</td>
+              <td class="text-end fw-semibold">{% if m.tipo == "saida" %}−{% else %}+{% endif %}{{ m.quantidade|floatformat:"-2" }}</td>
+              <td class="pe-4 small">{% if m.venda %}<a href="{% url 'vendas:detalhe' m.venda.pk %}">Venda #{{ m.venda.numero }}</a>{% else %}{{ m.motivo|default:"Manual" }}{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-5">Nenhum movimento ainda.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    {% if pode_editar and produto.controla_estoque %}
+    <div class="cartao">
+      <h6 class="cartao-titulo">Registrar movimento</h6>
+      <form method="post" action="{% url 'estoque:movimentar' produto.pk %}">
+        {% csrf_token %}
+        {% for campo in form %}
+          <div class="mb-2">
+            <label class="form-label fw-semibold small">{{ campo.label }}</label>
+            {{ campo }}
+          </div>
+        {% endfor %}
+        <button class="btn btn-primary w-100">Registrar</button>
+        <p class="small text-muted mt-2 mb-0">Saídas são recusadas quando não há saldo suficiente. Vendas faturadas dão baixa automaticamente.</p>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from django.db import transaction
 
+from estoque.services import baixar_itens_da_venda
 from financeiro.models import Categoria, Lancamento
 
 from .models import CENTAVO, Venda
@@ -40,6 +41,8 @@ def faturar(venda: Venda, parcelas: int, primeiro_vencimento: date, categoria, u
 
     valores = dividir_em_parcelas(total, parcelas)
     with transaction.atomic():
+        # Se algum produto não tiver saldo, a exceção desfaz também as cobranças e a mudança de status.
+        baixar_itens_da_venda(venda, usuario)
         for i, valor in enumerate(valores):
             sufixo = f" ({i + 1}/{parcelas})" if parcelas > 1 else ""
             Lancamento.objects.create(

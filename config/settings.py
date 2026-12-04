@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "cadastros",
     "conciliacao",
     "vendas",
+    "estoque",
 ]
 
 MIDDLEWARE = [

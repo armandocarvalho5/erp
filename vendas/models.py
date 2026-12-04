@@ -80,6 +80,9 @@ class Venda(ModeloDaEmpresa):
 
 class ItemVenda(ModeloDaEmpresa):
     venda = models.ForeignKey(Venda, on_delete=models.CASCADE, related_name="itens")
+    produto = models.ForeignKey(
+        "estoque.Produto", on_delete=models.PROTECT, null=True, blank=True, related_name="itens_venda",
+    )
     descricao = models.CharField("descrição", max_length=200)
     quantidade = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("1"))
     valor_unitario = models.DecimalField("valor unitário (R$)", max_digits=12, decimal_places=2)

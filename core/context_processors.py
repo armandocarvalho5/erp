@@ -24,6 +24,7 @@ def empresa_ativa(request):
         urls = {
             "cadastros": reverse("cadastros:lista"),
             "vendas": reverse("vendas:lista"),
+            "estoque": reverse("estoque:lista"),
             "financeiro": reverse("financeiro:lancamentos"),
             "conciliacao": reverse("conciliacao:painel"),
             "configuracoes": reverse("usuarios"),

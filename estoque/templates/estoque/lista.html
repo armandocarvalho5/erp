@@ -1,0 +1,44 @@
+{% extends "core/base.html" %}
+{% block titulo %}Estoque · ERP{% endblock %}
+{% block titulo_pagina %}Estoque{% endblock %}
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <form method="get" class="filtros">
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar por nome ou código" class="seletor" style="min-width: 240px;">
+    <select name="situacao" class="seletor" onchange="this.form.submit()">
+      <option value="ativos" {% if situacao == "ativos" %}selected{% endif %}>Ativos</option>
+      <option value="inativos" {% if situacao == "inativos" %}selected{% endif %}>Inativos</option>
+      <option value="todos" {% if situacao == "todos" %}selected{% endif %}>Todos</option>
+    </select>
+    <button class="seletor">Buscar</button>
+  </form>
+  {% if pode_editar %}<a class="btn btn-primary" href="{% url 'estoque:novo' %}">+ Novo produto</a>{% endif %}
+</div>
+
+<div class="cartao p-0">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="text-muted small">
+        <tr><th class="ps-4">Produto</th><th>Código</th><th class="text-end">Preço</th><th class="text-end">Saldo</th><th class="pe-4">Situação</th></tr>
+      </thead>
+      <tbody>
+      {% for p in produtos %}
+        <tr class="{% if not p.ativo %}text-muted{% endif %}">
+          <td class="ps-4"><a href="{% url 'estoque:detalhe' p.pk %}" class="fw-semibold text-decoration-none">{{ p.nome }}</a></td>
+          <td>{{ p.codigo|default:"—" }}</td>
+          <td class="text-end">{% if p.preco_venda %}R$ {{ p.preco_venda|floatformat:2 }}{% else %}—{% endif %}</td>
+          <td class="text-end fw-semibold">
+            {% if p.controla_estoque %}
+              <span class="{% if p.abaixo_zero %}text-danger{% endif %}">{{ p.saldo_atual|floatformat:"-2" }} {{ p.unidade }}</span>
+            {% else %}<span class="text-muted small">não controlado</span>{% endif %}
+          </td>
+          <td class="pe-4">{% if p.ativo %}<span class="delta up">Ativo</span>{% else %}<span class="delta neutro">Inativo</span>{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-5">Nenhum produto cadastrado.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
