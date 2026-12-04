@@ -25,6 +25,7 @@ def empresa_ativa(request):
             "cadastros": reverse("cadastros:lista"),
             "vendas": reverse("vendas:lista"),
             "estoque": reverse("estoque:lista"),
+            "relatorios": reverse("relatorios:painel"),
             "financeiro": reverse("financeiro:lancamentos"),
             "conciliacao": reverse("conciliacao:painel"),
             "configuracoes": reverse("usuarios"),
