@@ -37,15 +37,15 @@
             <tr>
               <td class="ps-4">{{ item.descricao }}</td>
               <td class="text-end">{{ item.quantidade|floatformat:"-2" }}</td>
-              <td class="text-end">R$ {{ item.valor_unitario|floatformat:2 }}</td>
-              <td class="text-end pe-4">R$ {{ item.total|floatformat:2 }}</td>
+              <td class="text-end">{{ item.valor_unitario|brl }}</td>
+              <td class="text-end pe-4">{{ item.total|brl }}</td>
             </tr>
           {% endfor %}
           </tbody>
           <tfoot>
-            <tr><td colspan="3" class="text-end text-muted">Subtotal</td><td class="text-end pe-4">R$ {{ venda.subtotal|floatformat:2 }}</td></tr>
-            <tr><td colspan="3" class="text-end text-muted">Desconto</td><td class="text-end pe-4">− R$ {{ venda.desconto|floatformat:2 }}</td></tr>
-            <tr><td colspan="3" class="text-end fw-semibold">Total</td><td class="text-end pe-4 fw-bold fs-6">R$ {{ venda.total|floatformat:2 }}</td></tr>
+            <tr><td colspan="3" class="text-end text-muted">Subtotal</td><td class="text-end pe-4">{{ venda.subtotal|brl }}</td></tr>
+            <tr><td colspan="3" class="text-end text-muted">Desconto</td><td class="text-end pe-4">− {{ venda.desconto|brl }}</td></tr>
+            <tr><td colspan="3" class="text-end fw-semibold">Total</td><td class="text-end pe-4 fw-bold fs-6">{{ venda.total|brl }}</td></tr>
           </tfoot>
         </table>
       </div>
@@ -83,7 +83,7 @@
             <div class="text-muted">vence {{ c.vencimento|date:"d/m/Y" }}</div>
           </div>
           <div class="text-end">
-            <div class="fw-semibold">R$ {{ c.valor|floatformat:2 }}</div>
+            <div class="fw-semibold">{{ c.valor|brl }}</div>
             {% if c.situacao == "pago" %}<span class="delta up">Recebido</span>{% else %}<span class="delta neutro">Em aberto</span>{% endif %}
           </div>
         </div>

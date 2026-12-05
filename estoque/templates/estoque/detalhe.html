@@ -5,7 +5,7 @@
 <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
   <div class="small text-muted">
     {% if produto.codigo %}Código {{ produto.codigo }} · {% endif %}Unidade: {{ produto.get_unidade_display }}
-    {% if produto.preco_venda %} · Preço R$ {{ produto.preco_venda|floatformat:2 }}{% endif %}
+    {% if produto.preco_venda %} · Preço {{ produto.preco_venda|brl }}{% endif %}
     {% if not produto.ativo %} · <span class="delta neutro">Inativo</span>{% endif %}
   </div>
   {% if pode_editar %}<a class="seletor text-decoration-none" href="{% url 'estoque:editar' produto.pk %}">Editar produto</a>{% endif %}

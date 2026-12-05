@@ -26,7 +26,7 @@
         <tr class="{% if not p.ativo %}text-muted{% endif %}">
           <td class="ps-4"><a href="{% url 'estoque:detalhe' p.pk %}" class="fw-semibold text-decoration-none">{{ p.nome }}</a></td>
           <td>{{ p.codigo|default:"—" }}</td>
-          <td class="text-end">{% if p.preco_venda %}R$ {{ p.preco_venda|floatformat:2 }}{% else %}—{% endif %}</td>
+          <td class="text-end">{% if p.preco_venda %}{{ p.preco_venda|brl }}{% else %}—{% endif %}</td>
           <td class="text-end fw-semibold">
             {% if p.controla_estoque %}
               <span class="{% if p.abaixo_zero %}text-danger{% endif %}">{{ p.saldo_atual|floatformat:"-2" }} {{ p.unidade }}</span>

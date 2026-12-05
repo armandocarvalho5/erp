@@ -38,7 +38,7 @@
   <div class="cartao kpi">
     <div class="rotulo">{{ k.rotulo }}</div>
     <div class="valor">
-      {% if k.formato == "percentual" %}{{ k.valor|floatformat:1 }}%{% else %}R$ {{ k.valor|floatformat:2 }}{% endif %}
+      {% if k.formato == "percentual" %}{{ k.valor|floatformat:1 }}%{% else %}{{ k.valor|brl }}{% endif %}
     </div>
     {% if k.variacao is None %}
       <span class="delta neutro">Sem comparação</span>

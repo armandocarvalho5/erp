@@ -25,17 +25,17 @@
 
 <section class="kpis">
   <div class="cartao kpi"><div class="rotulo">Faturamento (vendas faturadas)</div>
-    <div class="valor">R$ {{ kpis.faturamento|floatformat:2 }}</div>
+    <div class="valor">{{ kpis.faturamento|brl }}</div>
     <span class="delta neutro">{{ kpis.qtd_vendas }} venda(s) no período</span></div>
   <div class="cartao kpi"><div class="rotulo">Ticket médio</div>
-    <div class="valor">{% if kpis.ticket_medio %}R$ {{ kpis.ticket_medio|floatformat:2 }}{% else %}—{% endif %}</div>
+    <div class="valor">{% if kpis.ticket_medio %}{{ kpis.ticket_medio|brl }}{% else %}—{% endif %}</div>
     <span class="delta neutro">por venda faturada</span></div>
   <div class="cartao kpi"><div class="rotulo">A receber (em aberto)</div>
-    <div class="valor">R$ {{ kpis.a_receber|floatformat:2 }}</div>
-    <span class="delta neutro">A pagar: R$ {{ kpis.a_pagar|floatformat:2 }}</span></div>
+    <div class="valor">{{ kpis.a_receber|brl }}</div>
+    <span class="delta neutro">A pagar: {{ kpis.a_pagar|brl }}</span></div>
   <div class="cartao kpi"><div class="rotulo">Inadimplência</div>
     <div class="valor {% if kpis.inadimplencia > 10 %}text-danger{% endif %}">{{ kpis.inadimplencia|floatformat:1 }}%</div>
-    <span class="delta {% if kpis.em_atraso > 0 %}down{% else %}up{% endif %}">R$ {{ kpis.em_atraso|floatformat:2 }} em atraso</span></div>
+    <span class="delta {% if kpis.em_atraso > 0 %}down{% else %}up{% endif %}">{{ kpis.em_atraso|brl }} em atraso</span></div>
 </section>
 
 <div class="row g-3 mb-3">
@@ -49,12 +49,12 @@
     <div class="cartao h-100">
       <h6 class="cartao-titulo">Resultado do período</h6>
       <div class="small text-muted">Receitas</div>
-      <div class="fs-5 fw-semibold text-success">R$ {{ dre.total_receitas|floatformat:2 }}</div>
+      <div class="fs-5 fw-semibold text-success">{{ dre.total_receitas|brl }}</div>
       <div class="small text-muted mt-2">Despesas</div>
-      <div class="fs-5 fw-semibold text-danger">R$ {{ dre.total_despesas|floatformat:2 }}</div>
+      <div class="fs-5 fw-semibold text-danger">{{ dre.total_despesas|brl }}</div>
       <hr>
       <div class="small text-muted">Resultado · margem {{ dre.margem|floatformat:1 }}%</div>
-      <div class="fs-4 fw-bold {% if dre.resultado < 0 %}text-danger{% endif %}">R$ {{ dre.resultado|floatformat:2 }}</div>
+      <div class="fs-4 fw-bold {% if dre.resultado < 0 %}text-danger{% endif %}">{{ dre.resultado|brl }}</div>
     </div>
   </div>
 </div>
@@ -68,13 +68,13 @@
       </div>
       <table class="table align-middle mt-2 mb-0">
         <tbody>
-          <tr class="table-light"><td class="ps-4 fw-semibold">Receitas</td><td class="text-end pe-4 fw-semibold">R$ {{ dre.total_receitas|floatformat:2 }}</td></tr>
-          {% for l in dre.receitas %}<tr><td class="ps-5 small">{{ l.nome }}</td><td class="text-end pe-4 small">R$ {{ l.total|floatformat:2 }}</td></tr>
+          <tr class="table-light"><td class="ps-4 fw-semibold">Receitas</td><td class="text-end pe-4 fw-semibold">{{ dre.total_receitas|brl }}</td></tr>
+          {% for l in dre.receitas %}<tr><td class="ps-5 small">{{ l.nome }}</td><td class="text-end pe-4 small">{{ l.total|brl }}</td></tr>
           {% empty %}<tr><td class="ps-5 small text-muted" colspan="2">Sem receitas no período.</td></tr>{% endfor %}
-          <tr class="table-light"><td class="ps-4 fw-semibold">Despesas</td><td class="text-end pe-4 fw-semibold">R$ {{ dre.total_despesas|floatformat:2 }}</td></tr>
-          {% for l in dre.despesas %}<tr><td class="ps-5 small">{{ l.nome }}</td><td class="text-end pe-4 small">R$ {{ l.total|floatformat:2 }}</td></tr>
+          <tr class="table-light"><td class="ps-4 fw-semibold">Despesas</td><td class="text-end pe-4 fw-semibold">{{ dre.total_despesas|brl }}</td></tr>
+          {% for l in dre.despesas %}<tr><td class="ps-5 small">{{ l.nome }}</td><td class="text-end pe-4 small">{{ l.total|brl }}</td></tr>
           {% empty %}<tr><td class="ps-5 small text-muted" colspan="2">Sem despesas no período.</td></tr>{% endfor %}
-          <tr><td class="ps-4 fw-bold">Resultado</td><td class="text-end pe-4 fw-bold {% if dre.resultado < 0 %}text-danger{% endif %}">R$ {{ dre.resultado|floatformat:2 }}</td></tr>
+          <tr><td class="ps-4 fw-bold">Resultado</td><td class="text-end pe-4 fw-bold {% if dre.resultado < 0 %}text-danger{% endif %}">{{ dre.resultado|brl }}</td></tr>
         </tbody>
       </table>
     </div>
@@ -86,7 +86,7 @@
         <h6 class="cartao-titulo mb-0">Fluxo de caixa mensal</h6>
         <a class="seletor text-decoration-none" href="{% url 'relatorios:fluxo_csv' %}?periodo={{ periodo }}&ano={{ ano }}&mes={{ mes }}">Exportar CSV</a>
       </div>
-      <div class="px-4 pt-2 small text-muted">Saldo inicial: R$ {{ fluxo.saldo_inicial|floatformat:2 }}</div>
+      <div class="px-4 pt-2 small text-muted">Saldo inicial: {{ fluxo.saldo_inicial|brl }}</div>
       <div class="table-responsive">
         <table class="table align-middle mt-2 mb-0">
           <thead class="text-muted small"><tr><th class="ps-4">Mês</th><th class="text-end">Entradas</th><th class="text-end">Saídas</th><th class="text-end pe-4">Saldo</th></tr></thead>
@@ -94,9 +94,9 @@
           {% for l in linhas_fluxo %}
             <tr>
               <td class="ps-4">{{ l.rotulo }}</td>
-              <td class="text-end text-success">R$ {{ l.entradas|floatformat:2 }}</td>
-              <td class="text-end text-danger">R$ {{ l.saidas|floatformat:2 }}</td>
-              <td class="text-end pe-4 fw-semibold {% if l.saldo < 0 %}text-danger{% endif %}">R$ {{ l.saldo|floatformat:2 }}</td>
+              <td class="text-end text-success">{{ l.entradas|brl }}</td>
+              <td class="text-end text-danger">{{ l.saidas|brl }}</td>
+              <td class="text-end pe-4 fw-semibold {% if l.saldo < 0 %}text-danger{% endif %}">{{ l.saldo|brl }}</td>
             </tr>
           {% empty %}
             <tr><td colspan="4" class="text-center text-muted py-4">Sem movimentação no período.</td></tr>

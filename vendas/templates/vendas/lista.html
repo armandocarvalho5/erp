@@ -32,7 +32,7 @@
             {% elif v.status == "cancelado" %}<span class="delta neutro">Cancelado</span>
             {% else %}<span class="delta neutro">Orçamento</span>{% endif %}
           </td>
-          <td class="text-end pe-4 fw-semibold">R$ {{ v.total|floatformat:2 }}</td>
+          <td class="text-end pe-4 fw-semibold">{{ v.total|brl }}</td>
         </tr>
       {% empty %}
         <tr><td colspan="5" class="text-center text-muted py-5">Nenhuma venda encontrada.</td></tr>

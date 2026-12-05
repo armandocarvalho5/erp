@@ -41,7 +41,7 @@
         <tr>
           <td class="ps-4">{{ m.data|date:"d/m/Y" }}</td>
           <td>{{ m.descricao }}</td>
-          <td class="text-end fw-semibold {% if m.valor < 0 %}text-danger{% else %}text-success{% endif %}">R$ {{ m.valor|floatformat:2 }}</td>
+          <td class="text-end fw-semibold {% if m.valor < 0 %}text-danger{% else %}text-success{% endif %}">{{ m.valor|brl }}</td>
           <td>
             {% if m.conciliado %}<span class="delta up">Conciliado</span>{% else %}<span class="delta neutro">Pendente</span>{% endif %}
           </td>
@@ -59,7 +59,7 @@
                 {% csrf_token %}
                 <select name="lancamento" class="seletor flex-grow-1">
                   {% for l in m.sugestoes %}
-                    <option value="{{ l.id }}">{{ l.descricao }} · venc. {{ l.vencimento|date:"d/m" }} · R$ {{ l.valor|floatformat:2 }}</option>
+                    <option value="{{ l.id }}">{{ l.descricao }} · venc. {{ l.vencimento|date:"d/m" }} · {{ l.valor|brl }}</option>
                   {% endfor %}
                 </select>
                 <button class="seletor">Conciliar</button>

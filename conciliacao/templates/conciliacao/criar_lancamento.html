@@ -6,7 +6,7 @@
   <div class="small text-muted">Movimento do extrato</div>
   <div class="fw-semibold">{{ movimento.descricao }}</div>
   <div class="small">{{ movimento.data|date:"d/m/Y" }} · {{ movimento.conta.nome }} ·
-    <span class="{% if movimento.valor < 0 %}text-danger{% else %}text-success{% endif %} fw-semibold">R$ {{ movimento.valor|floatformat:2 }}</span>
+    <span class="{% if movimento.valor < 0 %}text-danger{% else %}text-success{% endif %} fw-semibold">{{ movimento.valor|brl }}</span>
     · {% if movimento.valor > 0 %}Receita{% else %}Despesa{% endif %}</div>
   <div class="small text-muted mt-2">O lançamento será criado como {% if movimento.valor > 0 %}recebido{% else %}pago{% endif %} na data do movimento e já ficará conciliado.</div>
 </div>
