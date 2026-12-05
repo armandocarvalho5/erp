@@ -1,6 +1,6 @@
 {% extends "core/base.html" %}
 {% block titulo %}Lançamentos · ERP{% endblock %}
-{% block titulo_pagina %}Financeiro{% endblock %}
+{% block titulo_pagina %}Contas a pagar e receber{% endblock %}
 {% block conteudo %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <div class="d-flex gap-2">
@@ -16,7 +16,7 @@
 <form method="get" class="filtros mb-3">
   <div class="segmento">
     {% for valor, rotulo in periodos.items %}
-      <a class="{% if periodo == valor %}ativo{% endif %}" href="?periodo={{ valor }}&tipo={{ tipo }}&situacao={{ situacao }}">{{ rotulo }}</a>
+      <a class="{% if periodo == valor %}ativo{% endif %}" href="?periodo={{ valor }}&mes={{ mes }}&ano={{ ano }}&tipo={{ tipo }}&situacao={{ situacao }}">{{ rotulo }}</a>
     {% endfor %}
   </div>
   {% if periodo != "personalizado" %}
@@ -27,10 +27,11 @@
   <select name="ano" class="seletor" onchange="this.form.submit()">
     {% for a in anos %}<option value="{{ a }}" {% if a == ano %}selected{% endif %}>{{ a }}</option>{% endfor %}
   </select>
-  <select name="tipo" class="seletor" onchange="this.form.submit()">
-    <option value="">Receitas e despesas</option>
-    {% for valor, rotulo in tipos %}<option value="{{ valor }}" {% if tipo == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
-  </select>
+  <div class="segmento">
+    <a class="{% if not tipo %}ativo{% endif %}" href="?periodo={{ periodo }}&mes={{ mes }}&ano={{ ano }}&situacao={{ situacao }}">Todos</a>
+    <a class="{% if tipo == 'despesa' %}ativo{% endif %}" href="?periodo={{ periodo }}&mes={{ mes }}&ano={{ ano }}&tipo=despesa&situacao={{ situacao }}">A pagar</a>
+    <a class="{% if tipo == 'receita' %}ativo{% endif %}" href="?periodo={{ periodo }}&mes={{ mes }}&ano={{ ano }}&tipo=receita&situacao={{ situacao }}">A receber</a>
+  </div>
   <select name="situacao" class="seletor" onchange="this.form.submit()">
     <option value="">Todas as situações</option>
     {% for valor, rotulo in situacoes %}<option value="{{ valor }}" {% if situacao == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
