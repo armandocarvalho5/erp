@@ -136,7 +136,7 @@ class ExecutarTests(IntegracaoBase):
     def test_executa_com_leitura_mockada_e_guarda_resultado(self):
         with patch("integracao.sincronizacao.ler_aba", return_value=[CABECALHO, linha()]) as ler:
             resultado = sincronizacao.executar(self.conexao)
-        ler.assert_called_once_with("abc123", "Contas_Pagar_Receber")
+        ler.assert_called_once_with("abc123", "Contas_Pagar_Receber", "")
         self.assertTrue(resultado["ok"])
         self.conexao.refresh_from_db()
         self.assertIn("1 novos", self.conexao.ultimo_resultado)
@@ -227,3 +227,29 @@ class CredencialTests(TestCase):
         self.assertIn("chave de teste", str(ctx.exception))
         info = fake.call_args[0][0]
         self.assertIn("ABC", info["private_key"])
+
+
+class IntervaloTests(IntegracaoBase):
+    def test_monta_intervalo_com_aba(self):
+        from integracao.google_planilhas import montar_intervalo
+        self.assertEqual(montar_intervalo("Contas_Pagar_Receber", "a11:g"), "Contas_Pagar_Receber!A11:G")
+        self.assertEqual(montar_intervalo("Contas_Pagar_Receber", ""), "Contas_Pagar_Receber")
+
+    def test_executar_passa_o_intervalo(self):
+        self.conexao.intervalo = "I11:O"
+        self.conexao.save()
+        with patch("integracao.sincronizacao.ler_aba", return_value=[CABECALHO, linha()]) as ler:
+            sincronizacao.executar(self.conexao)
+        ler.assert_called_once_with("abc123", "Contas_Pagar_Receber", "I11:O")
+
+    def test_formulario_rejeita_intervalo_invalido(self):
+        from integracao.forms import ConexaoForm
+        form = ConexaoForm(data={"nome": "X", "link": "abc", "aba": "Aba", "intervalo": "tudo", "ativa": "on"})
+        self.assertFalse(form.is_valid())
+        self.assertIn("intervalo", form.errors)
+
+    def test_coluna_categoria_obs_e_reconhecida(self):
+        cab = ["ID", "Descrição", "Tipo", "Valor", "Vencimento", "Categoria / OBS"]
+        resumo = self.sync([["FIX-001", "Coworking", "A Pagar", "99,99", "10/12/2026", "Escritório"]], cabecalho=cab)
+        self.assertEqual(resumo["criados"], 1)
+        self.assertEqual(Lancamento.objects.get().categoria.nome, "Escritório")

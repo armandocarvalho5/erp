@@ -14,12 +14,12 @@
 <div class="cartao">
   <div class="table-responsive">
     <table class="table mb-0 align-middle">
-      <thead><tr><th>Nome</th><th>Aba</th><th>Situação</th><th>Última sincronização</th><th>Resultado</th><th></th></tr></thead>
+      <thead><tr><th>Nome</th><th>Aba</th><th>Intervalo</th><th>Situação</th><th>Última sincronização</th><th>Resultado</th><th></th></tr></thead>
       <tbody>
       {% for c in conexoes %}
         <tr>
           <td>{{ c.nome }}</td>
-          <td>{{ c.aba }}</td>
+          <td>{{ c.aba }}</td><td>{{ c.intervalo|default:"aba inteira" }}</td>
           <td>{% if c.ativa %}<span class="delta up">Ativa</span>{% else %}<span class="delta neutro">Pausada</span>{% endif %}</td>
           <td>{% if c.ultima_sincronizacao %}{{ c.ultima_sincronizacao|date:"d/m/Y H:i" }}{% else %}—{% endif %}</td>
           <td>

@@ -28,8 +28,13 @@ def extrair_id(texto: str) -> str:
     return texto
 
 
-def ler_aba(spreadsheet_id: str, aba: str):
-    """Retorna as linhas da aba como listas de texto. A primeira linha é o cabeçalho."""
+def montar_intervalo(aba: str, intervalo: str = "") -> str:
+    """Ex.: ('Contas_Pagar_Receber', 'A11:G') -> "Contas_Pagar_Receber!A11:G"."""
+    return f"{aba}!{intervalo.strip().upper()}" if intervalo.strip() else aba
+
+
+def ler_aba(spreadsheet_id: str, aba: str, intervalo: str = ""):
+    """Retorna as linhas do intervalo (ou da aba inteira) como listas de texto. A primeira linha é o cabeçalho."""
     bruto = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON", "")
     if not bruto:
         raise ErroPlanilha("A conta de serviço do Google não está configurada no servidor.")
@@ -41,7 +46,8 @@ def ler_aba(spreadsheet_id: str, aba: str):
     except Exception as exc:  # noqa: BLE001 - qualquer falha de credencial vira mensagem clara
         raise ErroPlanilha(f"Não foi possível autenticar no Google: {exc}") from exc
 
-    url = f"https://sheets.googleapis.com/v4/spreadsheets/{spreadsheet_id}/values/{quote(aba)}"
+    faixa = montar_intervalo(aba, intervalo)
+    url = f"https://sheets.googleapis.com/v4/spreadsheets/{spreadsheet_id}/values/{quote(faixa, safe='')}"
     resposta = requests.get(
         url,
         headers={"Authorization": f"Bearer {credenciais.token}"},

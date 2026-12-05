@@ -1,3 +1,5 @@
+import re
+
 from django import forms
 
 from .google_planilhas import extrair_id
@@ -12,7 +14,13 @@ class ConexaoForm(forms.ModelForm):
 
     class Meta:
         model = ConexaoPlanilha
-        fields = ["nome", "aba", "ativa"]
+        fields = ["nome", "aba", "intervalo", "ativa"]
+
+    def clean_intervalo(self):
+        intervalo = (self.cleaned_data.get("intervalo") or "").strip().upper()
+        if intervalo and not re.fullmatch(r"[A-Z]{1,3}\d+:[A-Z]{1,3}(\d+)?", intervalo):
+            raise forms.ValidationError("Use o formato A11:G (coluna e linha do cabeçalho, até a última coluna).")
+        return intervalo
 
     def clean_link(self):
         spreadsheet_id = extrair_id(self.cleaned_data["link"])

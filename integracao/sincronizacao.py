@@ -32,7 +32,7 @@ SINONIMOS = {
     "vencimento": ["vencimento", "datavencimento", "vence"],
     "situacao": ["situacao", "status"],
     "data_pagamento": ["datapagamento", "datapagto", "datarecebimento", "pagoem", "datarecebto"],
-    "categoria": ["categoria"],
+    "categoria": ["categoria", "categoriaobs"],
     "pessoa": ["clientefornecedor", "cliente", "fornecedor", "favorecido", "pessoa"],
 }
 OBRIGATORIOS = ["id", "descricao", "tipo", "valor", "vencimento"]
@@ -241,7 +241,7 @@ def executar(conexao):
     from django.utils import timezone
 
     try:
-        valores = ler_aba(conexao.spreadsheet_id, conexao.aba)
+        valores = ler_aba(conexao.spreadsheet_id, conexao.aba, conexao.intervalo)
         if not valores:
             raise ErroSincronizacao("A aba está vazia. A primeira linha precisa ter os nomes das colunas.")
         resumo = sincronizar(conexao, valores[0], valores[1:])

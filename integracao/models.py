@@ -9,6 +9,10 @@ class ConexaoPlanilha(ModeloDaEmpresa):
     nome = models.CharField(max_length=100)
     spreadsheet_id = models.CharField("ID da planilha", max_length=120)
     aba = models.CharField("nome da aba", max_length=100, default="Contas_Pagar_Receber")
+    intervalo = models.CharField(
+        "intervalo da tabela", max_length=30, blank=True,
+        help_text="Ex.: A11:G (cabeçalho na linha 11). Vazio = a aba inteira.",
+    )
     ativa = models.BooleanField(default=True)
     ultima_sincronizacao = models.DateTimeField(null=True, blank=True)
     ultimo_resultado = models.CharField(max_length=300, blank=True)
