@@ -34,7 +34,8 @@ def ler_aba(spreadsheet_id: str, aba: str):
     if not bruto:
         raise ErroPlanilha("A conta de serviço do Google não está configurada no servidor.")
     try:
-        info = json.loads(bruto)
+        # strict=False aceita quebras de linha reais dentro da chave privada, caso o painel tenha convertido os "\\n".
+        info = json.loads(bruto.strip(), strict=False)
         credenciais = service_account.Credentials.from_service_account_info(info, scopes=[ESCOPO])
         credenciais.refresh(Request())
     except Exception as exc:  # noqa: BLE001 - qualquer falha de credencial vira mensagem clara

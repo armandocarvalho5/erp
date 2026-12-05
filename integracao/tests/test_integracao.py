@@ -210,3 +210,20 @@ class ViewsTests(IntegracaoBase):
             resp = self.client.post(reverse("integracao:sincronizar", args=[self.conexao.pk]), follow=True)
         self.assertContains(resp, "Sincronizado")
         self.assertEqual(Lancamento.objects.count(), 1)
+
+
+class CredencialTests(TestCase):
+    def test_aceita_quebra_de_linha_real_dentro_da_chave(self):
+        import json
+        from integracao.google_planilhas import ler_aba
+        bruto = '{"type": "service_account", "private_key": "-----BEGIN KEY-----\nABC\n-----END KEY-----\n"}'
+        # Quebras reais dentro da string (como o painel do Render pode entregar)
+        quebrado = bruto.replace("\\n", "\n")
+        with patch.dict("os.environ", {"GOOGLE_SERVICE_ACCOUNT_JSON": quebrado}):
+            with patch("integracao.google_planilhas.service_account.Credentials.from_service_account_info",
+                       side_effect=ValueError("chave de teste")) as fake:
+                with self.assertRaises(ErroPlanilha) as ctx:
+                    ler_aba("abc", "Aba1")
+        self.assertIn("chave de teste", str(ctx.exception))
+        info = fake.call_args[0][0]
+        self.assertIn("ABC", info["private_key"])
