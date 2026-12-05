@@ -6,6 +6,7 @@
   <div class="d-flex gap-2">
     <a class="seletor text-decoration-none" href="{% url 'financeiro:categorias' %}">Categorias</a>
     <a class="seletor text-decoration-none" href="{% url 'financeiro:contas' %}">Contas bancárias</a>
+    <a class="seletor text-decoration-none" href="{% url 'integracao:lista' %}">Planilhas</a>
   </div>
   {% if membro_atual.perfil == "administrador" or membro_atual.perfil == "financeiro" %}
   <a class="btn btn-primary" href="{% url 'financeiro:lancamento_novo' %}">+ Novo lançamento</a>

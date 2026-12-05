@@ -1,0 +1,44 @@
+{% extends "core/base.html" %}
+{% block titulo %}Planilhas · ERP{% endblock %}
+{% block titulo_pagina %}Planilhas Google{% endblock %}
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <p class="text-muted mb-0">Lançamentos lidos automaticamente das suas planilhas. Editar a planilha atualiza o financeiro no próximo ciclo (de hora em hora) ou ao clicar em Sincronizar agora.</p>
+  {% if pode_editar %}<a class="btn btn-primary" href="{% url 'integracao:nova' %}">+ Conectar planilha</a>{% endif %}
+</div>
+
+{% if not conexoes %}
+<div class="cartao"><div class="vazio"><strong>Nenhuma planilha conectada</strong>
+  <span>Conecte a planilha do financeiro para começar.</span></div></div>
+{% else %}
+<div class="cartao">
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead><tr><th>Nome</th><th>Aba</th><th>Situação</th><th>Última sincronização</th><th>Resultado</th><th></th></tr></thead>
+      <tbody>
+      {% for c in conexoes %}
+        <tr>
+          <td>{{ c.nome }}</td>
+          <td>{{ c.aba }}</td>
+          <td>{% if c.ativa %}<span class="delta up">Ativa</span>{% else %}<span class="delta neutro">Pausada</span>{% endif %}</td>
+          <td>{% if c.ultima_sincronizacao %}{{ c.ultima_sincronizacao|date:"d/m/Y H:i" }}{% else %}—{% endif %}</td>
+          <td>
+            {{ c.ultimo_resultado|default:"—" }}
+            {% if c.ultimo_erro %}<details class="mt-1"><summary class="text-danger">Ver erros</summary><pre class="small mb-0" style="white-space:pre-wrap">{{ c.ultimo_erro }}</pre></details>{% endif %}
+          </td>
+          <td class="text-end">
+            {% if pode_editar %}
+            <form method="post" action="{% url 'integracao:sincronizar' c.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-outline-secondary btn-sm" type="submit">Sincronizar agora</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

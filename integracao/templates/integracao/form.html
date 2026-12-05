@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% block titulo %}Conectar planilha · ERP{% endblock %}
+{% block titulo_pagina %}Conectar planilha{% endblock %}
+{% block conteudo %}
+<div class="cartao" style="max-width:640px">
+  <p class="text-muted">Antes de salvar, compartilhe a planilha como <strong>Leitor</strong> com o e-mail da conta de serviço do Google configurada no servidor.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% for campo in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {{ campo }}
+        {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+        {% for erro in campo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Salvar</button>
+    <a class="ms-2" href="{% url 'integracao:lista' %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}
