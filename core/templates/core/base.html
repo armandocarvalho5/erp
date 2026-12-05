@@ -17,6 +17,7 @@
       {% if item.liberado %}
         <a class="rail-item {% if item.ativo %}ativo{% endif %}" href="{{ item.url }}" title="{{ item.rotulo }}" aria-label="{{ item.rotulo }}">
           {% include "core/icone.html" with nome=item.icone %}
+          <span class="rail-rotulo">{{ item.rotulo }}</span>
         </a>
       {% endif %}
     {% endfor %}
