@@ -234,3 +234,8 @@ textarea.form-control { min-height: auto; }
 .campo .ajuda { color: var(--muted); font-size: 12px; margin-top: 4px; }
 .campo .ajuda ul { margin: 4px 0 0 16px; padding: 0; }
 .campo .errorlist { list-style: none; padding: 0; margin: 4px 0 0; color: var(--bad); font-size: 12px; }
+
+/* Seletor de empresa */
+.seletor-empresa { font-weight: 600; color: var(--ink); max-width: 260px; }
+.empresa-rotulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; max-width: 220px; vertical-align: middle; }
+.dropdown-header { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 6px 10px; }

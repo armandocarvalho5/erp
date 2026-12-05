@@ -29,23 +29,29 @@
         {% if empresa_atual %}<div class="sub">{{ empresa_atual.nome }} · {{ perfil_nome }}</div>{% endif %}
       </div>
       <div class="topo-acoes">
-        {% if minhas_empresas|length > 1 %}
         <div class="dropdown">
-          <button class="seletor dropdown-toggle" data-bs-toggle="dropdown">{{ empresa_atual.nome|default:"Empresa" }}</button>
+          <button class="seletor dropdown-toggle seletor-empresa" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="empresa-rotulo">{{ empresa_atual.nome|default:"Escolher empresa" }}</span>
+          </button>
           <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li class="dropdown-header">Suas empresas</li>
             {% for m in minhas_empresas %}
             <li>
               <form method="post" action="{% url 'empresa_trocar' m.empresa_id %}">
                 {% csrf_token %}
-                <button class="dropdown-item {% if m.empresa_id == empresa_atual.id %}active{% endif %}">{{ m.empresa.nome }}</button>
+                <button class="dropdown-item d-flex justify-content-between align-items-center {% if m.empresa_id == empresa_atual.id %}active{% endif %}">
+                  <span>{{ m.empresa.nome }}</span>
+                  <small class="{% if m.empresa_id == empresa_atual.id %}text-body{% else %}text-muted{% endif %}">{{ m.get_perfil_display }}</small>
+                </button>
               </form>
             </li>
+            {% empty %}
+            <li><span class="dropdown-item-text text-muted">Nenhuma empresa ainda</span></li>
             {% endfor %}
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="{% url 'empresas_nova' %}">+ Nova empresa</a></li>
           </ul>
         </div>
-        {% endif %}
         <div class="usuario">
           <span class="avatar">{{ user.username|slice:":1"|upper }}</span>
           <div class="usuario-info">
